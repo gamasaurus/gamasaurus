@@ -25,7 +25,9 @@
 /* ============================================
    BASE STYLES
    ============================================ */
-html {
+/* The custom-cursor + smooth-scroll look belongs to the blog only (wrapped in .legacy by app/blog/layout.tsx).
+   The homepage experience has its own styles in components/experience/experience.css. */
+html:has(.legacy) {
   scroll-behavior: smooth;
   cursor: none;
 }
@@ -34,23 +36,27 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+html:has(.legacy) body {
   overflow-x: hidden;
 }
 
 /* ============================================
-   CURSOR (hide default on pointer devices)
+   CURSOR (hide default on pointer devices) — blog only
    ============================================ */
 @media (pointer: fine) {
-  * {
+  .legacy,
+  .legacy * {
     cursor: none !important;
   }
 }
 
 @media (pointer: coarse) {
-  html {
+  html:has(.legacy) {
     cursor: auto;
   }
-  * {
+  .legacy * {
     cursor: auto !important;
   }
 }

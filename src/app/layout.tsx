@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import SmoothScroll from "@/components/providers/SmoothScroll";
-import Navbar from "@/components/layout/Navbar";
-import GrainOverlay from "@/components/layout/GrainOverlay";
-import CustomCursor from "@/components/ui/CustomCursor";
-import ScrollProgress from "@/components/ui/ScrollProgress";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -65,14 +60,10 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark`}
     >
-      <body className="bg-[#0a0a0a] text-[#fafafa] font-sans antialiased overflow-x-hidden">
-        <SmoothScroll>
-          <ScrollProgress />
-          <CustomCursor />
-          <GrainOverlay />
-          <Navbar />
-          <main>{children}</main>
-        </SmoothScroll>
+      {/* No overflow-x-hidden here: it breaks position:sticky on the homepage stage.
+          The blog adds its own chrome (navbar, cursor, smooth scroll) in app/blog/layout.tsx. */}
+      <body className="bg-[#0a0a0a] text-[#fafafa] font-sans antialiased">
+        {children}
       </body>
     </html>
   );
