@@ -4,7 +4,7 @@ import { projects } from '@/data/projects';
 import { experiences } from '@/data/experience';
 import { skills } from '@/data/skills';
 
-// The hero bust is built from this portrait (used as a colour/proportion reference, never shown directly).
+// The hero voxel bust is built from this portrait: its pixels colour the cubes (the photo itself isn't shown).
 const PROFILE_PHOTO = '/profile/' + encodeURIComponent('ChatGPT Image Dec 29, 2025, 03_19_01 PM (1).png');
 
 export default function Home() {

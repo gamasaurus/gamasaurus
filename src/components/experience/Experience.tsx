@@ -10,7 +10,7 @@ export interface ExperienceData {
   projects: Project[];
   experiences: Job[];
   skills: Skill[];
-  photoUrl: string;
+  photoUrl?: string;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

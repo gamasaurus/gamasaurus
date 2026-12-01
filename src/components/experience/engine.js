@@ -131,29 +131,26 @@ export function startExperience(root, DATA) {
     return k1 === 0 ? -Math.min(rx, ry, rz) : k0 * (k0 - 1) / k1;
   }
   const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+  // ---- Hero: voxel relief built from the profile photo (the reference-site look) --------------------
+  // A sculpted head (SDF) gives depth; the photo gives every cube its colour.
   function bustSDF(x, y, z) {
     let d = sdEll(x, y, z, 0, 0.58, -0.02, 0.56, 0.72, 0.64);
-    d = smin(d, sdEll(x, y, z, 0, 0.94, -0.06, 0.6, 0.42, 0.62), 0.15);     // hair volume on top
-    d = smin(d, sdEll(x, y, z, 0, 0.18, 0.1, 0.47, 0.46, 0.52), 0.18);      // full cheeks / jaw
-    d = smin(d, sdEll(x, y, z, 0, 0.66, 0.44, 0.44, 0.1, 0.2), 0.08);
-    d = smin(d, sdEll(x, y, z, 0, 0.4, 0.6, 0.085, 0.17, 0.12), 0.06);
-    d = smin(d, sdEll(x, y, z, 0, 0.12, 0.5, 0.17, 0.05, 0.08), 0.05);
-    d = smin(d, sdEll(x, y, z, 0, -0.08, 0.38, 0.16, 0.1, 0.14), 0.08);
-    d = smin(d, sdEll(x, y, z, 0.57, 0.4, 0, 0.08, 0.17, 0.12), 0.05);
+    d = smin(d, sdEll(x, y, z, 0, 0.94, -0.06, 0.6, 0.42, 0.62), 0.15);      // hair volume on top
+    d = smin(d, sdEll(x, y, z, 0, 0.18, 0.1, 0.47, 0.46, 0.52), 0.18);       // full cheeks / jaw
+    d = smin(d, sdEll(x, y, z, 0, 0.66, 0.44, 0.44, 0.1, 0.2), 0.08);        // brow
+    d = smin(d, sdEll(x, y, z, 0, 0.4, 0.6, 0.085, 0.17, 0.12), 0.06);       // nose
+    d = smin(d, sdEll(x, y, z, 0, 0.12, 0.5, 0.17, 0.05, 0.08), 0.05);       // lips
+    d = smin(d, sdEll(x, y, z, 0, -0.08, 0.38, 0.16, 0.1, 0.14), 0.08);      // chin
+    d = smin(d, sdEll(x, y, z, 0.57, 0.4, 0, 0.08, 0.17, 0.12), 0.05);       // ears
     d = smin(d, sdEll(x, y, z, -0.57, 0.4, 0, 0.08, 0.17, 0.12), 0.05);
-    d = Math.max(d, -sdEll(x, y, z, 0.2, 0.55, 0.56, 0.12, 0.07, 0.1));
-    d = Math.max(d, -sdEll(x, y, z, -0.2, 0.55, 0.56, 0.12, 0.07, 0.1));
-    d = smin(d, sdEll(x, y, z, 0, -0.42, -0.05, 0.27, 0.5, 0.28), 0.12);
-    d = smin(d, sdEll(x, y, z, 0, -1.3, -0.08, 1.45, 0.72, 0.58), 0.3);
+    d = smin(d, sdEll(x, y, z, 0, -0.42, -0.05, 0.27, 0.5, 0.28), 0.12);     // neck
+    d = smin(d, sdEll(x, y, z, 0, -1.3, -0.08, 1.45, 0.72, 0.58), 0.3);      // shoulders
     return Math.max(d, -1.62 - y);
   }
   // Where the bust sits on the portrait: centre x and top-of-hair y in image pixels, and pixels per model
   // unit. Tuned for public/profile (906×1024 portrait, head ≈ 312px per unit).
   const PHOTO = { cx: 425, top: 85, ppu: 312 };
-  const toPx = (x, y) => [PHOTO.cx + x * PHOTO.ppu, PHOTO.top + (1.36 - y) * PHOTO.ppu];
   const toModel = (px, py) => [(px - PHOTO.cx) / PHOTO.ppu, 1.36 - (py - PHOTO.top) / PHOTO.ppu];
-
-  // Front depth of the sculpted head (SDF) on a coarse grid; the photo relief sits on this surface.
   function buildDepthMap(res) {
     const x0 = -1.6, y0 = -1.65, nx = Math.ceil(3.2 / res) + 1, ny = Math.ceil(3.05 / res) + 1;
     const z = new Float32Array(nx * ny).fill(NaN);
@@ -161,14 +158,14 @@ export function startExperience(root, DATA) {
       const x = x0 + i * res, y = y0 + j * res;
       let prev = 0.85;
       for (let zz = 0.85; zz >= -0.75; zz -= 0.02) {
-        if (bustSDF(x, y, zz) <= 0) {                           // refine the hit with a short bisection
+        if (bustSDF(x, y, zz) <= 0) {
           let a = zz, b = prev; for (let k = 0; k < 5; k++) { const m = (a + b) / 2; if (bustSDF(x, y, m) <= 0) a = m; else b = m; }
           z[j * nx + i] = a; break;
         }
         prev = zz;
       }
     }
-    const at = (x, y) => {
+    return (x, y) => {
       const fi = (x - x0) / res, fj = (y - y0) / res, i = Math.floor(fi), j = Math.floor(fj);
       if (i < 0 || j < 0 || i >= nx - 1 || j >= ny - 1) return NaN;
       const tx = fi - i, ty = fj - j, q = (a, b) => z[(j + b) * nx + i + a];
@@ -176,136 +173,136 @@ export function startExperience(root, DATA) {
       if (v.some(Number.isNaN)) { const ok = v.filter(n => !Number.isNaN(n)); return ok.length ? Math.max(...ok) : NaN; }
       return (v[0] * (1 - tx) + v[1] * tx) * (1 - ty) + (v[2] * (1 - tx) + v[3] * tx) * ty;
     };
-    return at;
   }
-
-  // Hologram cloud = (1) a dense photo relief: one dot per few photo pixels, placed on the head's surface,
-  // sized/brightened by the pixel (halftone) — this carries the likeness; (2) a faint SDF shell for volume.
-  function buildCloud(img, reliefStep, shellStep) {
-    const pos = [], nrm = [], rnd = [], lum = [], kind = [];
+  // One cube per `step` photo pixels, background removed, colour graded toward the site's cool palette.
+  function buildRelief(img, step) {
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const data = g.getImageData(0, 0, W, H).data;
     const depth = buildDepthMap(0.025);
-    let data = null, W = 0, H = 0;
-    if (img) {
-      W = img.naturalWidth; H = img.naturalHeight;
-      const c = document.createElement('canvas'); c.width = W; c.height = H;
-      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-      data = g.getImageData(0, 0, W, H).data;
-    }
-    const L = (px, py) => { const k = ((py | 0) * W + (px | 0)) * 4; return (0.299 * data[k] + 0.587 * data[k + 1] + 0.114 * data[k + 2]) / 255; };
-    const near = (px, py) => { const k = ((py | 0) * W + (px | 0)) * 4, r = data[k], g = data[k + 1], b = data[k + 2]; return Math.min(r, g, b) > 228 && Math.max(r, g, b) - Math.min(r, g, b) < 18; };
-
-    if (data) {
-      // background = near-white pixels connected to the top/side edges (keeps the white shirt, which is enclosed)
-      const gw = Math.ceil(W / reliefStep), gh = Math.ceil(H / reliefStep), bg = new Uint8Array(gw * gh), queue = [];
-      const push = (i, j) => { if (i < 0 || j < 0 || i >= gw || j >= gh) return; const id = j * gw + i; if (bg[id] || !near(i * reliefStep, j * reliefStep)) return; bg[id] = 1; queue.push(id); };
-      for (let i = 0; i < gw; i++) push(i, 0);
-      for (let j = 0; j < gh; j++) { push(0, j); push(gw - 1, j); }
-      while (queue.length) { const id = queue.pop(), i = id % gw, j = (id / gw) | 0; push(i + 1, j); push(i - 1, j); push(i, j + 1); push(i, j - 1); }
-      const e = 0.02;
-      for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
-        if (bg[j * gw + i]) continue;
-        const px = i * reliefStep + (Math.random() - 0.5) * reliefStep * 0.6, py = j * reliefStep + (Math.random() - 0.5) * reliefStep * 0.6;
-        if (px < 0 || py < 0 || px >= W || py >= H) continue;
-        const [x, y] = toModel(px, py);
-        if (y < -1.62) continue;
-        let z = depth(x, y);
-        if (Number.isNaN(z)) z = 0.05;                            // photo pixels just outside the sculpt (stray hair, shoulder edge)
-        const zx = depth(x + e, y) - depth(x - e, y), zy = depth(x, y + e) - depth(x, y - e);
-        let nx = Number.isNaN(zx) ? 0 : -zx / (2 * e), ny = Number.isNaN(zy) ? 0 : -zy / (2 * e), nz = 1;
-        const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
-        const v = Math.pow(Math.min(1, Math.max(0, (L(px, py) - 0.06) / 0.86)), 1.1);
-        pos.push(x, y, z + 0.01); nrm.push(nx, ny, nz); rnd.push(Math.random()); lum.push(v); kind.push(1);
+    const px = (x, y) => ((y | 0) * W + (x | 0)) * 4;
+    const near = k => { const r = data[k], gg = data[k + 1], b = data[k + 2]; return Math.min(r, gg, b) > 228 && Math.max(r, gg, b) - Math.min(r, gg, b) < 18; };
+    // background = near-white connected to the top/side edges (the white shirt is enclosed, so it stays)
+    const gw = Math.ceil(W / step), gh = Math.ceil(H / step), bg = new Uint8Array(gw * gh), queue = [];
+    const push = (i, j) => { if (i < 0 || j < 0 || i >= gw || j >= gh) return; const id = j * gw + i; if (bg[id] || !near(px(i * step, j * step))) return; bg[id] = 1; queue.push(id); };
+    for (let i = 0; i < gw; i++) push(i, 0);
+    for (let j = 0; j < gh; j++) { push(0, j); push(gw - 1, j); }
+    while (queue.length) { const id = queue.pop(), i = id % gw, j = (id / gw) | 0; push(i + 1, j); push(i - 1, j); push(i, j + 1); push(i, j - 1); }
+    const off = [], nrm = [], rnd = [], col = [], e = 0.02;
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+      if (bg[j * gw + i]) continue;
+      // average the block so each cube is a clean colour
+      let r = 0, gg = 0, b = 0, n = 0;
+      for (let yy = 0; yy < step; yy += 2) for (let xx = 0; xx < step; xx += 2) {
+        const X = i * step + xx, Y = j * step + yy; if (X >= W || Y >= H) continue;
+        const k = px(X, Y); r += data[k]; gg += data[k + 1]; b += data[k + 2]; n++;
       }
+      r /= n * 255; gg /= n * 255; b /= n * 255;
+      const [x, y] = toModel(i * step + step / 2, j * step + step / 2);
+      if (y < -1.62) continue;
+      let z = depth(x, y); if (Number.isNaN(z)) z = 0.05;
+      const zx = depth(x + e, y) - depth(x - e, y), zy = depth(x, y + e) - depth(x, y - e);
+      let nx = Number.isNaN(zx) ? 0 : -zx / (2 * e), ny = Number.isNaN(zy) ? 0 : -zy / (2 * e), nz = 1;
+      const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+      const lum = 0.299 * r + 0.587 * gg + 0.114 * b;
+      // cool, slightly desaturated grade like the reference; keep a little of the real colour
+      const t = 0.4;
+      col.push((lum * 0.78) * (1 - t) + r * t, (lum * 0.92) * (1 - t) + gg * t, (lum * 1.02) * (1 - t) + b * t);
+      off.push(x, y, z); nrm.push(nx, ny, nz); rnd.push(Math.random());
     }
-    // faint volumetric shell so the head still has a back and sides when it turns
-    for (let x = -1.55; x <= 1.55; x += shellStep)
-      for (let y = -1.6; y <= 1.36; y += shellStep)
-        for (let z = -0.75; z <= 0.8; z += shellStep) {
-          const d = bustSDF(x, y, z);
-          if (d > 0 || d < -shellStep * 1.1) continue;
-          const ee = shellStep * 0.5;
-          let nx = bustSDF(x + ee, y, z) - bustSDF(x - ee, y, z), ny = bustSDF(x, y + ee, z) - bustSDF(x, y - ee, z), nz = bustSDF(x, y, z + ee) - bustSDF(x, y, z - ee);
-          const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-          if (nz > 0.55 || nz < -0.5) continue;                    // front is covered by the relief; back is never seen
-          const j = () => (Math.random() - 0.5) * shellStep;
-          const [px, py] = toPx(x, y);
-          const v = data && px >= 0 && py >= 0 && px < W && py < H ? L(px, py) : 0.5;
-          pos.push(x + j(), y + j(), z + j()); nrm.push(nx, ny, nz); rnd.push(Math.random()); lum.push(v); kind.push(0);
-        }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('aN', new THREE.Float32BufferAttribute(nrm, 3));
-    g.setAttribute('aRand', new THREE.Float32BufferAttribute(rnd, 1));
-    g.setAttribute('aLum', new THREE.Float32BufferAttribute(lum, 1));
-    g.setAttribute('aKind', new THREE.Float32BufferAttribute(kind, 1));
-    return g;
+    // instanced cubes for the main bust
+    const box = new THREE.BoxGeometry(1, 1, 1), vox = new THREE.InstancedBufferGeometry();
+    vox.index = box.index;
+    vox.setAttribute('position', box.attributes.position); vox.setAttribute('normal', box.attributes.normal); vox.setAttribute('uv', box.attributes.uv);
+    vox.setAttribute('aOffset', new THREE.InstancedBufferAttribute(new Float32Array(off), 3));
+    vox.setAttribute('aN', new THREE.InstancedBufferAttribute(new Float32Array(nrm), 3));
+    vox.setAttribute('aRand', new THREE.InstancedBufferAttribute(new Float32Array(rnd), 1));
+    vox.setAttribute('aCol', new THREE.InstancedBufferAttribute(new Float32Array(col), 3));
+    vox.instanceCount = off.length / 3;
+    // the same positions as plain points for the cheap cyan/magenta ghost trails
+    const pts = new THREE.BufferGeometry();
+    pts.setAttribute('position', new THREE.Float32BufferAttribute(off, 3));
+    pts.setAttribute('aRand', new THREE.Float32BufferAttribute(rnd, 1));
+    return { vox, pts, cube: step / PHOTO.ppu };
   }
-  const bustVert = /* glsl */`
-    attribute vec3 aN; attribute float aRand, aLum, aKind;
-    uniform float uTime, uGlitch, uIntro, uSeed, uSize; uniform vec3 uLight;
-    varying float vB, vFade, vWorldY;
+  // shared GLSL: intro fly-in + horizontal glitch tearing
+  const motionGLSL = /* glsl */`
     float h1(float n){ return fract(sin(n) * 43758.5453); }
-    void main(){
-      vec3 p = position;
-      // intro: dots stream in from a scattered cloud, bottom-up
-      float k = clamp(uIntro * 1.8 - aRand * 0.5 - (1.0 - (p.y + 1.6) / 3.0) * 0.3, 0.0, 1.0);
+    vec3 animate(vec3 p, float r, out float k){
+      k = clamp(uIntro * 1.8 - r * 0.5 - (1.0 - (p.y + 1.6) / 3.0) * 0.3, 0.0, 1.0);
       k = k * k * (3.0 - 2.0 * k);
-      vec3 scatter = p + (vec3(h1(aRand * 91.7), h1(aRand * 13.3), h1(aRand * 57.1)) - 0.5) * vec3(6.0, 4.0, 3.0);
+      vec3 scatter = p + (vec3(h1(r * 91.7), h1(r * 13.3), h1(r * 57.1)) - 0.5) * vec3(6.0, 4.0, 3.0);
       p = mix(scatter, p, k);
-      // glitch: horizontal bands tear sideways
       float t = floor(uTime * 14.0) + uSeed;
       float band = floor(p.y * 9.0 + h1(t) * 4.0);
       p.x += step(1.0 - uGlitch * 0.45, h1(band * 7.13 + t)) * (h1(band + t * 3.1) - 0.5) * uGlitch * 1.1;
-      p += aN * sin(uTime * 1.3 + aRand * 40.0) * 0.004;           // slow shimmer
-      vec4 wp = modelMatrix * vec4(p, 1.0);
-      vec4 mv = viewMatrix * wp;
-      vec3 wn = normalize(mat3(modelMatrix) * aN);
-      float facing = max(dot(wn, normalize(cameraPosition - wp.xyz)), 0.0);
-      float rim = pow(1.0 - facing, 2.2);
-      float lit = 0.78 + 0.22 * max(dot(wn, uLight), 0.0);
-      float sweep = smoothstep(0.06, 0.0, abs(fract(uTime * 0.12) * 3.4 - 0.2 - (1.36 - position.y)));
-      // relief dots: halftone — brightness and size follow the photo pixel; shell dots: faint volume
-      float relief = aKind;
-      vB = mix((0.12 + aLum * 0.35) + rim * 0.5, 0.1 + aLum * 1.6, relief) * lit + sweep * 0.45;
-      vFade = smoothstep(-1.65, -0.5, position.y);
-      vWorldY = wp.y;
-      gl_Position = projectionMatrix * mv;
-      float sz = mix(1.4 + aRand * 0.8, 0.9 + aLum * 2.1, relief);
-      gl_PointSize = uSize * sz * (1.0 + sweep * 0.35) / -mv.z;
+      return p;
     }`;
-  const bustFrag = /* glsl */`
-    uniform vec3 uColor; uniform float uOpacity, uClipY; varying float vB, vFade, vWorldY;
+  const voxVert = /* glsl */`
+    attribute vec3 aOffset, aN, aCol; attribute float aRand;
+    uniform float uTime, uGlitch, uIntro, uSeed, uCube; uniform vec3 uLight;
+    varying vec3 vCol; varying float vShade, vFade, vWorldY; varying vec2 vUv;
+    ${motionGLSL}
+    void main(){
+      float k; vec3 p = animate(aOffset, aRand, k);
+      vec3 pos = p + position * vec3(uCube, uCube, uCube * 2.6) * mix(0.35, 0.9, k) - vec3(0.0, 0.0, uCube * 1.2);
+      vec4 wp = modelMatrix * vec4(pos, 1.0);
+      vec3 wn = normalize(mat3(modelMatrix) * aN), fn = normalize(mat3(modelMatrix) * normal);
+      float sweep = smoothstep(0.05, 0.0, abs(fract(uTime * 0.12) * 3.4 - 0.2 - (1.36 - aOffset.y)));
+      vShade = 0.42 + max(dot(wn, uLight), 0.0) * 0.5 + max(dot(fn, uLight), 0.0) * 0.28 + sweep * 0.3;
+      vCol = aCol; vFade = smoothstep(-1.65, -0.5, aOffset.y); vWorldY = wp.y; vUv = uv;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`;
+  const voxFrag = /* glsl */`
+    uniform float uClipY; varying vec3 vCol; varying float vShade, vFade, vWorldY; varying vec2 vUv;
     void main(){
       if (vWorldY < uClipY) discard;                               // never draw below the hero section
-      float d = length(gl_PointCoord - 0.5);
-      if (d > 0.5) discard;
       float n = fract(sin(dot(floor(gl_FragCoord.xy / 2.0), vec2(12.9898, 78.233))) * 43758.5453);
       if (n > vFade) discard;                                      // shoulders dissolve toward the bottom
-      float a = smoothstep(0.5, 0.1, d);
-      gl_FragColor = vec4(uColor * vB * a * uOpacity, 1.0);
+      float e = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
+      vec3 c = vCol * vShade * 1.15 * (0.6 + 0.4 * smoothstep(0.03, 0.14, e));
+      gl_FragColor = vec4(c, 1.0);
     }`;
-  function bustMat(color, opacity = 1) {
-    return new THREE.ShaderMaterial({ vertexShader: bustVert, fragmentShader: bustFrag, uniforms: {
-      uTime: { value: 0 }, uGlitch: { value: 0 }, uIntro: { value: 0 }, uSeed: { value: Math.random() * 100 }, uSize: { value: 1000 },
-      uLight: { value: new THREE.Vector3(-0.5, 0.45, 0.75).normalize() }, uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity }, uClipY: { value: -1e6 } },
-      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
-  }
-  const bustMain = new THREE.Points(new THREE.BufferGeometry(), bustMat(0xb4f0ff));
-  const ghostAMat = bustMat(0x10e8ff, 0), ghostBMat = bustMat(0xff1e6e, 0);
-  const ghostA = new THREE.Points(bustMain.geometry, ghostAMat), ghostB = new THREE.Points(bustMain.geometry, ghostBMat);
+  const ghostVert = /* glsl */`
+    attribute float aRand;
+    uniform float uTime, uGlitch, uIntro, uSeed, uSize;
+    varying float vFade, vWorldY;
+    ${motionGLSL}
+    void main(){
+      float k; vec3 p = animate(position, aRand, k);
+      vec4 wp = modelMatrix * vec4(p, 1.0), mv = viewMatrix * wp;
+      vFade = smoothstep(-1.65, -0.5, position.y); vWorldY = wp.y;
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = uSize * (1.6 + aRand) / -mv.z;
+    }`;
+  const ghostFrag = /* glsl */`
+    uniform vec3 uColor; uniform float uOpacity, uClipY; varying float vFade, vWorldY;
+    void main(){
+      if (vWorldY < uClipY || length(gl_PointCoord - 0.5) > 0.5) discard;
+      gl_FragColor = vec4(uColor * vFade * uOpacity * 0.6, 1.0);
+    }`;
+  const common = () => ({ uTime: { value: 0 }, uGlitch: { value: 0 }, uIntro: { value: 0 }, uSeed: { value: Math.random() * 100 }, uSize: { value: 1000 }, uClipY: { value: -1e6 }, uOpacity: { value: 1 } });
+  const voxMat = new THREE.ShaderMaterial({ vertexShader: voxVert, fragmentShader: voxFrag,
+    uniforms: { ...common(), uCube: { value: 0.012 }, uLight: { value: new THREE.Vector3(-0.45, 0.45, 0.78).normalize() } } });
+  const ghostMat = color => new THREE.ShaderMaterial({ vertexShader: ghostVert, fragmentShader: ghostFrag,
+    uniforms: { ...common(), uColor: { value: new THREE.Color(color) }, uOpacity: { value: 0 } },
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
+  const bustMain = new THREE.Mesh(new THREE.InstancedBufferGeometry(), voxMat);
+  const ghostAMat = ghostMat(0x10e8ff), ghostBMat = ghostMat(0xff1e6e);
+  const ghostA = new THREE.Points(new THREE.BufferGeometry(), ghostAMat), ghostB = new THREE.Points(new THREE.BufferGeometry(), ghostBMat);
   [bustMain, ghostA, ghostB].forEach(m => { m.frustumCulled = false; scene.add(m); });
   bustMain.renderOrder = 2; ghostA.renderOrder = 3; ghostB.renderOrder = 3;
-  const phone = innerWidth < 760;
-  const setBustGeometry = img => {
-    const g = buildCloud(img, phone ? 4 : 3, phone ? 0.04 : 0.032);
-    for (const m of [bustMain, ghostA, ghostB]) m.geometry = g;
-  };
   if (DATA.photoUrl) {
     const img = new Image();
-    img.onload = () => { if (!dead) setBustGeometry(img); };
-    img.onerror = () => { if (!dead) setBustGeometry(null); };
+    img.onload = () => {
+      if (dead) return;
+      const r = buildRelief(img, innerWidth < 760 ? 6 : 4);
+      bustMain.geometry = r.vox; ghostA.geometry = r.pts; ghostB.geometry = r.pts;
+      voxMat.uniforms.uCube.value = r.cube;
+    };
     img.src = DATA.photoUrl;
-  } else setBustGeometry(null);
+  }
   const rot = { x: 0, y: 0 }, lead = { x: 0, y: 0 }, trail = { x: 0, y: 0 };
   let freeze = 0, catchUp = 0, bustGlitch = 0;
 
@@ -1047,7 +1044,7 @@ export function startExperience(root, DATA) {
     const lag = Math.hypot(ty - rot.y, tx - rot.x), lagG = Math.max(0, lag - 0.06);
     const mouseSpeed = Math.hypot(mouse.vx, mouse.vy); const md = Math.pow(0.8, dt * 60); mouse.vx *= md; mouse.vy *= md;
     bustGlitch = lerp(bustGlitch, Math.min(0.6, lagG * 0.9 + mouseSpeed * 2 + (catchUp > 0 ? 0.45 : 0) + (freeze > 0 ? 0.1 : 0)), 0.2);
-    const bs = Math.min(innerHeight * 0.33, innerWidth * (innerWidth < 760 ? 0.36 : 0.26));
+    const bs = Math.min(innerHeight * 0.34, innerWidth * (innerWidth < 760 ? 0.38 : 0.27));
     const bx = hr.left + hr.width / 2 - innerWidth / 2, by = -(hr.top + hr.height * 0.53 - innerHeight / 2);
     const setBust = (m, r, ox) => { m.position.set(bx + ox, by, 0); m.scale.setScalar(bs * (1 + heroOut * 0.15)); m.rotation.set(r.x, r.y, 0); m.visible = heroGrid.visible; };
     setBust(bustMain, rot, 0); setBust(ghostA, lead, 6 * bustGlitch); setBust(ghostB, trail, -6 * bustGlitch);
