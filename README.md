@@ -1,117 +1,82 @@
 <div align="center">
 
-# Gamalliel Sharon — Portfolio
+# Hi, I'm Gamalliel Sharon 👋
 
 **System Analyst · Indie Builder · Creative Technologist**
 
 *Designing systems, products, and digital experiences that feel both structured and alive.*
 
-[![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev)
-[![three.js](https://img.shields.io/badge/three.js-WebGL-049ef4?logo=threedotjs&logoColor=white)](https://threejs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-
-[LinkedIn](https://www.linkedin.com/in/gamalliel-sharon-43ba851a4/) · [GitHub](https://github.com/gamasaurus) · [Instagram](https://instagram.com/gmllshrn) · [Email](mailto:gamallielsaragih@gmail.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/gamalliel-sharon-43ba851a4/)
+[![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=flat&logo=instagram&logoColor=white)](https://instagram.com/gmllshrn)
+[![Email](https://img.shields.io/badge/Email-EA4335?style=flat&logo=gmail&logoColor=white)](mailto:gamallielsaragih@gmail.com)
 
 </div>
 
 ---
 
-## About
+### 🛰️ About me
 
-My personal portfolio: a single scroll through a sci-fi WebGL scene, built with Next.js and three.js.
+I'm a System Analyst with **4 years of experience** turning complex business processes into scalable digital solutions across manufacturing, insurance and enterprise environments.
 
-I'm a System Analyst with 4 years of experience turning complex business processes into scalable digital solutions across manufacturing, insurance and enterprise environments. Outside corporate systems I build my own products: AI documentation tools, developer tools, game concepts and visual brands.
+Outside corporate systems, I build my own products: AI-powered documentation platforms, developer tools, game concepts and visual brands. My work lives somewhere between analytical precision and artistic curiosity.
 
-## What's inside
+> I believe technology should feel human. The strongest products are not only functional, but emotionally resonant.
 
-| Section | What you see |
-| --- | --- |
-| **Hero** | A voxel bust built from my portrait. It follows the mouse with a slight delay and glitch, over a flickering grid. |
-| **Selected work** | Project screenshots as curved "screen" cards. Click one to open a full case study. |
-| **About me** | A hologram workstation where a website assembles itself, piece by piece, as you scroll. |
-| **Experience** | A ringed planet with a glowing network of cities, then a dive through its clouds and a landing. |
-| **Contact** | A comms relay station under the planet's rings, sending signals into the sky. |
-| **Writing** | A blog at `/blog` on system analysis, automation and indie building. |
+### 🔭 What I'm doing now
 
-The whole page runs through one post-processing pass: a light CRT fisheye, scanlines, chromatic aberration and glitch transitions between sections. Motion is toned down automatically when the visitor's system asks for *reduce motion*.
+- 🏭 **IT System Analyst** at PT. Toyota Motor Manufacturing Indonesia, improving production, warehouse and logistics systems
+- 🤖 Building **[Aluria AI](https://aluria-ai.vercel.app)**, which turns conversations into professional documentation (BRD, flows, use cases) in minutes
+- 🪐 Experimenting with WebGL and creative coding for interactive web experiences
 
-## Selected projects
+### 🚀 Featured projects
 
-- **[Aluria AI](https://aluria-ai.vercel.app)** (2026): an AI platform that generates BRDs, flow diagrams, use cases and technical docs for analysts and product teams.
-- **[Dasiba Ban — Point of Sales](https://dasiba-ban.vercel.app)** (2024): a responsive POS system used in real business operations.
-- **[Chamjo Design](https://chamjo.design)** (2020): an experimental design platform mixing visual identity, branding and modern web.
-
-## Experience
-
-| Role | Company | Years |
+| Project | What it is | Stack |
 | --- | --- | --- |
-| IT System Analyst | PT. Toyota Motor Manufacturing Indonesia | 2025 – Present |
-| IT System Analyst | PT. Kalibesar Raya Utama | 2024 – 2025 |
-| Capstone Project Advisor | Bangkit Academy | 2023 – 2025 |
-| IT System Analyst | PT. Asuransi Sinar Mas | 2022 – 2024 |
+| **[Aluria AI](https://aluria-ai.vercel.app)** | AI platform that generates structured docs for analysts and product teams | Next.js · TypeScript · GraphQL · Supabase |
+| **[Dasiba Ban POS](https://dasiba-ban.vercel.app)** | Point-of-sales system used in real business operations | Next.js · TypeScript · Node.js |
+| **[Chamjo Design](https://chamjo.design)** | Experimental design platform for visual identity and branding | Next.js · GraphQL · Supabase |
+| **[Portfolio](https://github.com/gamasauruss/gamasaurus)** | Sci-fi WebGL portfolio with a voxel hero and a scroll-driven space journey | Next.js · three.js · GLSL |
 
-## Tech stack
+### 💼 Experience
 
-- **Framework:** Next.js 16 (App Router, Turbopack), React 19, TypeScript
-- **3D & motion:** three.js with custom GLSL shaders, Lenis smooth scroll
-- **Styling:** Tailwind CSS 4 (blog), scoped CSS for the homepage experience
-- **Blog:** Framer Motion
+- **IT System Analyst**, PT. Toyota Motor Manufacturing Indonesia (2025 – now)
+- **IT System Analyst**, PT. Kalibesar Raya Utama (2024 – 2025)
+- **Capstone Project Advisor**, Bangkit Academy (2023 – 2025)
+- **IT System Analyst**, PT. Asuransi Sinar Mas (2022 – 2024)
 
-## Getting started
+### 🧰 Toolkit
 
-```bash
-npm install
-npm run dev
-```
+**Build**
 
-Then open [http://localhost:3000](http://localhost:3000).
+![Next.js](https://img.shields.io/badge/Next.js-000?style=flat&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+![GraphQL](https://img.shields.io/badge/GraphQL-E10098?style=flat&logo=graphql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat&logo=supabase&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
+![three.js](https://img.shields.io/badge/three.js-000?style=flat&logo=threedotjs&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000?style=flat&logo=vercel&logoColor=white)
+![Figma](https://img.shields.io/badge/Figma-F24E1E?style=flat&logo=figma&logoColor=white)
+![Postman](https://img.shields.io/badge/Postman-FF6C37?style=flat&logo=postman&logoColor=white)
 
-Other scripts:
+**Analyse & design**
 
-```bash
-npm run build   # production build
-npm run start   # serve the production build
-npm run lint    # ESLint
-```
+System analysis & design · Business requirements · BPMN · UML · ERD · API integration · Workflow automation · UAT & test scenarios · SDLC & Agile · Product strategy · UI/UX thinking
 
-## Project structure
+### ✍️ Writing
 
-```
-src/
-├── app/
-│   ├── page.tsx              # homepage: renders the WebGL experience with data from src/data
-│   ├── layout.tsx            # root layout and metadata
-│   └── blog/                 # blog (keeps its own navbar, cursor and smooth scroll)
-├── components/
-│   └── experience/
-│       ├── Experience.tsx    # homepage markup (hero, work, about, experience, contact, menu)
-│       ├── engine.js         # three.js scenes, post-processing, scroll timeline
-│       └── experience.css    # homepage styles, scoped under .xp
-└── data/                     # all content: personal info, projects, experience, skills, writing
-public/
-├── projects/                 # project screenshots used on the cards
-├── profile/                  # portrait used to colour the hero voxel bust
-└── cv/                       # downloadable CV
-```
+- *From System Analyst to Indie Builder*: how systems thinking became my unfair advantage in building products
+- *Designing AI Tools for System Analysts*
+- *Creative Technology and the Future of Building*
 
-## Editing content
-
-Everything on the page comes from `src/data/`, so no component code needs to change:
-
-- `personal.ts`: name, title, tagline, bio, links, CV path
-- `projects.ts`: project cards and case-study details (screenshot path, stack, role, live URL)
-- `experience.ts`: the Experience list
-- `skills.ts`: the toolkit line in About
-- `writing.ts`: blog posts
-
-To swap the hero portrait, replace the image in `public/profile/` and update the file name in `src/app/page.tsx`. If the new photo is framed differently, adjust the `PHOTO` constants in `engine.js` (head centre, top of hair, pixels per unit).
+More on system analysis, automation and indie building on my portfolio blog.
 
 ---
 
 <div align="center">
 
-Built by **Gamalliel Sharon Saragih** · © 2026
+💬 Open to collaborations on products, systems and creative web projects. Say hi at **gamallielsaragih@gmail.com**.
 
 </div>
